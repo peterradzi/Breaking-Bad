@@ -1,0 +1,118 @@
+---
+title: "Basic Report: Breaking Bad"
+author: "Piotr Radziszewski"
+date: "2026-05-10"
+output:
+  html_document:
+    theme: readable
+    toc: false
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+
+library(ggplot2)
+library(knitr)
+```
+
+```{r data}
+viewership <- data.frame(
+  period = c("Season 1", "Season 2", "Season 3", "Season 4", "Season 5A", "Season 5B"),
+  avg_viewers_millions = c(1.23, 1.30, 1.52, 1.87, 2.60, 6.04),
+  episodes = c(7, 13, 13, 13, 8, 8)
+)
+
+viewership$change_from_previous <- c(NA, diff(viewership$avg_viewers_millions))
+viewership$percent_change <- c(NA, viewership$change_from_previous[-1] / viewership$avg_viewers_millions[-nrow(viewership)] * 100)
+
+viewership$period <- factor(viewership$period, levels = viewership$period)
+
+season1 <- viewership$avg_viewers_millions[viewership$period == "Season 1"]
+season3 <- viewership$avg_viewers_millions[viewership$period == "Season 3"]
+season5a <- viewership$avg_viewers_millions[viewership$period == "Season 5A"]
+season5b <- viewership$avg_viewers_millions[viewership$period == "Season 5B"]
+
+increase_1_to_5b <- season5b - season1
+increase_3_to_5b <- season5b - season3
+increase_5a_to_5b <- season5b - season5a
+percent_5a_to_5b <- increase_5a_to_5b / season5a * 100
+```
+
+# *Breaking Bad*
+
+```{r title-image, fig.align='center', out.width='55%'}
+knitr::include_graphics("images/breaking_bad_title_card.png")
+```
+
+## Short description
+
+*Breaking Bad* is an American crime drama TV series created by Vince Gilligan. The main character is *Walter White*, a chemistry teacher who starts making drugs after he finds out that he has cancer. The show was broadcast on AMC from 2008 to 2013. It has 5 seasons and 62 episodes.
+
+## Basic viewership statistics
+
+The table below shows average U.S. viewership by season or half-season. The values are in millions of viewers.
+
+### Table 1: Average U.S. viewership of Breaking Bad
+```{r table}
+table_view <- data.frame(
+  Season = viewership$period,
+  Episodes = viewership$episodes,
+  `Average viewers (millions)` = round(viewership$avg_viewers_millions, 2),
+  `Change from previous` = ifelse(
+    is.na(viewership$change_from_previous),
+    "",
+    round(viewership$change_from_previous, 2)
+  ),
+  check.names = FALSE
+)
+
+knitr::kable(
+  table_view,
+  align = c("l", "r", "r", "r")
+)
+```
+
+## Graph 1: Viewership over time
+
+```{r graph-viewership, fig.width=8, fig.height=4.5}
+ggplot(viewership, aes(x = period, y = avg_viewers_millions, group = 1)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  labs(
+    title = "Breaking Bad viewership over time",
+    x = NULL,
+    y = "Average viewers (millions)"
+  ) +
+  theme_minimal(base_size = 13)
+```
+
+The graph shows that the audience became much larger near the end of the show. Season 1 had an average of **`r season1` million** viewers. Season 5B had an average of **`r season5b` million** viewers. This means that average viewership increased by **`r round(increase_1_to_5b, 2)` million** viewers from Season 1 to Season 5B.
+
+## Graph 2: Changes between seasons
+
+```{r graph-change, fig.width=8, fig.height=4.5}
+ggplot(viewership[-1, ], aes(x = period, y = change_from_previous)) +
+  geom_col() +
+  labs(
+    title = "Change in viewership compared to previous season",
+    x = NULL,
+    y = "Change in viewers (millions)"
+  ) +
+  theme_minimal(base_size = 13)
+```
+
+The biggest increase was between Season 5A and Season 5B. Viewership went from **`r season5a` million** to **`r season5b` million**. This is an increase of **`r round(increase_5a_to_5b, 2)` million** viewers, or about **`r round(percent_5a_to_5b, 1)`%**. Between Season 3 and Season 5B, the increase was **`r round(increase_3_to_5b, 2)` million** viewers.
+
+## Short conclusion
+
+In my opinion, the data shows that *Breaking Bad* became much more popular in its final season. The first four seasons had slower growth, but the final part of Season 5 had a very large increase.
+
+## Sources
+
+- Wikipedia: *Breaking Bad*
+- Wikipedia: List of *Breaking Bad* episodes, ratings table
